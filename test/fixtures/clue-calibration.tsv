@@ -1,0 +1,50 @@
+clue	answer	split	proposed_band	human_band	scorer_score	notes
+apple	piano	dev	0		unrelated
+stapler	rainbow	dev	0		unrelated
+penguin	compass	dev	0		unrelated
+coast	compass	dev	1		weak
+evening	piano	dev	1		weak
+holiday	bicycle	dev	1		weak
+pedal	piano	dev	2		medium
+shelves	library	dev	2		medium
+smoke	volcano	dev	2		medium
+lava	volcano	holdout	3		strong
+pianist	piano	holdout	3		strong
+handlebars	bicycle	holdout	3		strong
+piano	pedal	dev	2		reversed direction
+library	shelves	dev	2		reversed direction
+bicycle	holiday	holdout	1		reversed direction
+volcano	smoke	holdout	2		reversed direction
+music	piano	dev	3		thematic
+keyboard	piano	dev	2		part-of
+volcano	mountain	dev	2		is-a
+rainbow	colour	dev	2		is-a
+bicycle	vehicle	holdout	2		is-a
+piano	instrument	holdout	2		is-a
+stapler	office	dev	2		context
+compass	navigation	holdout	2		context
+wheel	bicycle	dev	2		part-of
+handle	bicycle	holdout	1		part-of
+fire	volcano	dev	2		thematic
+eruption	volcano	dev	3		strong
+black	piano	dev	1		surface attribute
+white	piano	holdout	1		surface attribute
+wheels	bicycle	dev	1		spelling variant
+bycicle	bicycle	dev	0		misspelling — rejected by isWord
+music	piano	holdout	3		duplicate family, same split
+lava	mountain	dev	1		thematic but not direct
+smoke	fire	holdout	2		strong association
+shelter	house	dev	2		synonym-like
+bed	sleep	dev	2		functional
+clock	time	holdout	2		functional
+key	lock	dev	3		strong functional
+moon	night	dev	2		thematic
+sun	day	holdout	2		thematic
+teacher	school	dev	2		context
+chef	kitchen	holdout	2		context
+ocean	water	dev	2		is-a / substance
+forest	trees	holdout	3		collective
+book	library	dev	2		context
+page	book	holdout	2		part-of
+wing	bird	dev	2		part-of
+beak	bird	holdout	2		part-of

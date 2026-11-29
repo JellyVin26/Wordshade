@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#100b1a">
+ <title>Wordshade</title>
+ <link rel="stylesheet" href="/style.css">
+ <script defer src="/app.js"></script>
+</head>
+<body>
+ <div class="glow" aria-hidden="true"></div>
+ <div class="shell">
+  <header>
+   <a class="brand" href="/"><span class="mark" aria-hidden="true"></span><span>Wordshade</span></a>
+   <span class="tag">A quiet game of almost</span>
+  </header>
+  <main>
+   <section id="board" aria-label="Game board"></section>
+   <p id="notice" class="notice" role="status" aria-live="polite"></p>
+   <p id="error" class="error" role="alert" aria-live="assertive"></p>
+  </main>
+  <details class="rules">
+   <summary>How to play</summary>
+   <p>Pick a secret word from three choices. Give up to 20 one-word clues. Any score counts, but only a clue scoring 95 or more unlocks one guess, even on the first clue.</p>
+   <p>Use everyday words. Try what the thing looks like, where you find it, or what you do with it. For example, <em>shell</em> for <em>turtle</em>. Stuck? Use a game clue.</p>
+   <p>A correct guess earns 5, 4, 3, or 2 points on clues 1–4, then 1 point. A wrong guess or 20 clues without reaching 95 gives the clue-giver 3 points. Swap roles each round. Highest score after four rounds wins.</p>
+   <p>In solo practice, reveal clues until one reaches 95, then make your guess.</p>
+  </details>
+ </div>
+</body>
+</html>

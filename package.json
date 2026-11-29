@@ -1,0 +1,12 @@
+{
+  "name": "wordshade",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "wordnet-db": "^3.1.14"
+  }
+}
