@@ -170,8 +170,17 @@ test('four rounds end the match and both players must agree to a rematch', () =>
   if (r < 3) G.action(m, 0, 'next');
  }
  assert.equal(m.phase, 'result');
+ assert.equal(G.view(m, 0).history, undefined);
  G.action(m, 0, 'next');
  assert.equal(m.phase, 'final');
+ const recap = G.view(m, 0).history;
+ assert.equal(recap.length, 4);
+ for (const [i, h] of recap.entries()) {
+  assert.equal(h.round, i + 1);
+  assert.ok(h.answer && [0, 1].includes(h.giver) && h.clues.length >= 1);
+  assert.ok(h.clues.at(-1).score >= 95 && h.correct);
+ }
+ assert.deepEqual(G.view(m, 1).history, recap);
  G.action(m, 0, 'rematch');
  assert.equal(m.phase, 'final');
  G.action(m, 1, 'rematch');

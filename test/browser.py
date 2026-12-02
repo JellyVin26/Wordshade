@@ -103,6 +103,12 @@ with sync_playwright() as pw:
         btn(q, 'Match results' if index == 3 else 'Next round').click()
         if index == 3:
             expect(a.get_by_text('A draw.')).to_be_visible()
+            recap = a.get_by_role('list', name='Match recap')
+            expect(recap.get_by_role('listitem')).to_have_count(4)
+            for word in seen:
+                expect(recap).to_contain_text(word)
+            expect(b.get_by_role('list', name='Match recap').get_by_role('listitem')).to_have_count(4)
+            assert a.evaluate('document.documentElement.scrollWidth <= innerWidth')
         else:
             wait_heading(a, f'Round {index + 2} of 4')
             wait_heading(b, f'Round {index + 2} of 4')

@@ -178,6 +178,24 @@ function board(g) {
   const [a, b] = g.scores;
   main.append(node('p', `${a} to ${b}`, 'secret'));
   main.append(node('p', a === b ? 'A draw.' : `${st.names[a > b ? 0 : 1]} wins.`, 'muted'));
+ if (g.history?.length) {
+  const list = node('ol', null, 'recap');
+  list.setAttribute('aria-label', 'Match recap');
+  for (const h of g.history) {
+   const item = node('li');
+   const head = node('p', null, 'recap-head');
+   head.append(node('strong', h.answer), node('span', ` · ${st.names[h.giver]} gave clues`, 'muted'));
+   const best = h.clues.at(-1);
+   const outcome = h.correct
+    ? `Solved after ${h.clues.length} clue${h.clues.length === 1 ? '' : 's'}. +${h.award} to ${st.names[h.winner]}.`
+    : h.award ? `Not solved. +${h.award} to ${st.names[h.winner]}.` : 'Not solved.';
+   item.append(head,
+    node('p', h.clues.map(c => c.word).join(', '), 'recap-clues'),
+    node('p', best && best.score >= g.unlock ? `${outcome} Unlocked by “${best.word}” (${best.score}).` : outcome, 'muted'));
+   list.append(item);
+  }
+  main.append(list);
+ }
   const row = node('div', null, 'actions');
   row.append(act('Play again', 'rematch', null, true), act('Leave room', 'leave'));
   main.append(row);

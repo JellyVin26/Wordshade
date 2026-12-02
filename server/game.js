@@ -81,7 +81,7 @@ function finish(m,correct) {
  const award=correct?points(m):m.mode==='solo'?0:3;
  const winner=m.mode==='solo'?0:correct?1-m.giver:m.giver;
  m.scores[winner]+=award;
- m.result={answer:m.answer,correct,award,winner}; m.history.push({...m.result}); m.phase='result';
+ m.result={answer:m.answer,correct,award,winner}; m.history.push({...m.result,round:m.round,giver:m.giver,clues:m.clues.map(c=>({word:c.word,score:c.score}))}); m.phase='result';
 }
 function variants(w) {return [w];}
 function blocked(w) {return [...variants(w),w+'s',w+'es',...(w.endsWith('y')?[w.slice(0,-1)+'ies']:[])];}
@@ -142,6 +142,7 @@ function action(m,who,type,value) {
 function view(m,who) {
  const giver=m.mode!=='solo'&&who===m.giver;
  return {mode:m.mode,round:m.round,phase:m.phase,giver:m.giver,turn:m.turn+1,maxClues:MAX_CLUES,unlock:UNLOCK,points:points(m),scores:m.scores,clues:m.clues,guesses:m.guesses,result:m.result,votes:m.votes,version:m.version,
+ ...(m.phase==='final'?{history:m.history}:{}),
  ...(giver&&m.phase==='select'?{options:m.options}:{}),...(giver&&m.answer&&['clue','guess'].includes(m.phase)?{secret:m.answer}:{})};
 }
 module.exports={bank,match,action,view,requireRule};

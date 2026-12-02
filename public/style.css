@@ -39,6 +39,10 @@ button.primary:hover:not(:disabled){background:#7c3aed}
 .actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.6rem}
 .row{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 .muted{color:var(--muted);font-size:.85rem}
+.recap{list-style:none;margin:1rem 0;padding:0;display:grid;gap:.6rem;counter-reset:r}
+.recap li{border:1px solid var(--line);border-radius:.6rem;padding:.7rem .85rem;display:grid;gap:.25rem;counter-increment:r}
+.recap-head::before{content:counter(r) ". ";color:var(--bright)}
+.recap-clues{overflow-wrap:anywhere;font-size:.9rem}
 .score,.n{font-variant-numeric:tabular-nums;color:var(--bright)}
 .score{font-size:1.1rem;font-weight:600}
 .secret{font-size:1.3rem;font-weight:700;letter-spacing:.06em;color:var(--bright)}
