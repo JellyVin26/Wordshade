@@ -3,3 +3,7 @@ node_modules/
 /data/lexical/
 /sources/
 /words.txt
+
+.vercel
+.env*
+/.git-private/
