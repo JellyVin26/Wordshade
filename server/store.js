@@ -5,9 +5,17 @@ const crypto = require('node:crypto');
 
 function memoryStore() {
   const rooms = new Map();
+  const seenAt = new Map();
   return {
-    async get(code) { return rooms.get(code) || null; },
-    async set(code, room) { rooms.set(code, room); },
+    async seen(tokens) { return tokens.map(t => seenAt.get(t) || 0); },
+    async touch(token) { seenAt.set(token, Date.now()); },
+    // Clone like Redis would, so callers never mutate the stored copy in place.
+    async get(code) { return rooms.has(code) ? structuredClone(rooms.get(code)) : null; },
+    async set(code, room) { rooms.set(code, structuredClone(room)); },
+    async swap(code, room, rev) {
+      if ((rooms.get(code) || {}).rev !== rev) return false;
+      rooms.set(code, structuredClone(room)); return true;
+    },
     async del(code) { rooms.delete(code); },
     async has(code) { return rooms.has(code); },
     async newCode() {
@@ -43,6 +51,12 @@ function redisStore() {
   }
 
   return {
+    // Liveness lives in per-token keys so polls never rewrite (and clobber) the room record.
+    async seen(tokens) {
+      if (!tokens.length) return [];
+      return (await cmd('MGET', ...tokens.map(t => 'wordshade:seen:' + t))).map(v => Number(v) || 0);
+    },
+    async touch(token) { await cmd('SET', 'wordshade:seen:' + token, String(Date.now()), 'EX', 1800); },
     async get(code) {
       const raw = await cmd('GET', prefix + code);
       return raw ? JSON.parse(raw) : null;
@@ -50,6 +64,11 @@ function redisStore() {
     async set(code, room) {
       // 30-minute expiry; every action refreshes it.
       await cmd('SET', prefix + code, JSON.stringify(room), 'EX', 1800);
+    },
+    // Compare-and-set: write only if the stored room is still at `rev` (two players acting at once).
+    async swap(code, room, rev) {
+      const lua = "local c=redis.call('GET',KEYS[1]) if not c or cjson.decode(c).rev~=tonumber(ARGV[2]) then return 0 end redis.call('SET',KEYS[1],ARGV[1],'EX',1800) return 1";
+      return (await cmd('EVAL', lua, '1', prefix + code, JSON.stringify(room), String(rev))) === 1;
     },
     async del(code) { await cmd('DEL', prefix + code); },
     async has(code) { return Boolean(await cmd('EXISTS', prefix + code)); },

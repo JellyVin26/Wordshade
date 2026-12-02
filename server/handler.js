@@ -92,17 +92,22 @@ async function handle(body) {
  const code = String(body.code || '').trim();
  const r = await store.get(code);
  required(r, 'That room has expired. Create a new one.');
+ const readRev = r.rev;
+ const save = async () => required(await store.swap(code, r, readRev), 'The match moved on. Refresh before acting.');
+ const live = r.seats.filter(s => s.token);
+ const seenAt = await store.seen(live.map(s => s.token));
+ live.forEach((s, i) => { s.last = Math.max(s.last, seenAt[i]); });
  expire(r);
  const seat = r.seats.findIndex(s => s.token && s.token === body.token);
  required(seat >= 0, 'Session expired. Rejoin the room.');
- const wasIdle = Date.now() - r.last > 30000;
+ const quiet = Date.now() - r.seats[seat].last > 15000;
  r.seats[seat].last = Date.now();
  r.last = Date.now();
 
  if (type === 'state') {
-  // Polls are frequent. Persist liveness only every 30s to stay within Redis free-tier limits.
-  const changed = r.noticeUntil && Date.now() > r.noticeUntil;
-  if (changed || wasIdle) { await store.set(code, r); }
+  // Polls never write the room (a stale copy would overwrite the other player's move).
+  // Liveness goes to a separate key, at most every 15s to stay inside Redis free-tier limits.
+  if (quiet) await store.touch(body.token);
   return state(r, seat);
  }
  if (type === 'leave') {
@@ -110,8 +115,8 @@ async function handle(body) {
    r.seats[seat] = { token: null, last: 0 }; r.names[seat] = ''; r.game = null; r.rev++;
    if (seat === 0) { r.seats.reverse(); r.names.reverse(); }
    setNotice(r, 'The other player left the room.');
-   await store.set(code, r);
-  } else await store.del(code);
+   await save();
+   } else await store.del(code);
   return { left: true };
  }
  if (type === 'start') {
@@ -121,7 +126,7 @@ async function handle(body) {
   required(body.rev === r.rev, 'The room changed. Try again.');
   r.game = G.match('online'); r.rev++;
   setNotice(r, 'Match started.');
-  await store.set(code, r);
+  await save();
   return state(r, seat);
  }
 
@@ -133,7 +138,7 @@ async function handle(body) {
  r.rev++;
  r.last = Date.now();
  setNotice(r, type === 'rematch' && r.game.phase === 'final' ? 'Waiting for the other player.' : NOTICES[type] || '');
- await store.set(code, r);
+ await save();
  return state(r, seat);
 }
 

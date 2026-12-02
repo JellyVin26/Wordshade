@@ -3,6 +3,8 @@ import sys
 from playwright.sync_api import sync_playwright, expect
 
 url = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:3000'
+# The other player's page only learns of moves via a 1s poll; give slow machines and live deploys headroom.
+expect.set_options(timeout=15000)
 with sync_playwright() as pw:
     browser = pw.chromium.launch(channel='msedge', args=['--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'])
     errors = []
